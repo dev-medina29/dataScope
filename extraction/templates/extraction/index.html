@@ -1,0 +1,26 @@
+{% extends "accueil/base.html" %}
+{% block title %}Extraction et exportation | DataScope{% endblock %}
+{% block content %}
+<section class="page-head"><span class="eyebrow">Préparation des données</span><h1>Extraction et exportation des données</h1><p>Importez, consultez, filtrez et exportez un extrait de votre jeu de données.</p></section>
+{% if erreur %}<div class="alert" role="alert">{{ erreur }}</div>{% endif %}
+{% if not columns %}
+<section class="panel"><h2>Importer un jeu de données</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}<div class="field"><label for="fichier">Fichier CSV ou Excel</label><input id="fichier" type="file" name="fichier" accept=".csv,.xlsx,.xls" required><p class="hint">Formats CSV, XLSX ou XLS · 5 Mo maximum · 10 000 lignes maximum.</p></div><button class="btn" type="submit">Importer le fichier</button></form></section>
+{% if datasets %}<section class="panel"><h2>Vos jeux enregistrés</h2><ul>{% for saved_dataset in datasets %}<li><a href="{% url 'extraction:index' %}?dataset_id={{ saved_dataset.pk }}">{{ saved_dataset.name }}</a></li>{% endfor %}</ul></section>{% endif %}
+{% else %}
+<section class="panel"><div class="toolbar"><div><h2>Jeu de données : {{ filename }}</h2><p class="hint">{{ row_count }} lignes après application des filtres</p></div><form method="post">{% csrf_token %}<button class="btn secondary" name="action" value="clear">Choisir un autre fichier</button></form></div>
+{% if datasets|length > 1 %}<form method="get"><div class="field"><label for="dataset-select">Jeu de données enregistré</label><select id="dataset-select" name="dataset_id">{% for saved_dataset in datasets %}<option value="{{ saved_dataset.pk }}" {% if dataset_id == saved_dataset.pk|stringformat:"s" %}selected{% endif %}>{{ saved_dataset.name }}</option>{% endfor %}</select></div><button class="btn secondary" type="submit">Ouvrir</button></form>{% endif %}
+</section>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+<section class="panel"><h2>Préparer les données</h2>
+<div class="grid"><div class="field"><label for="filter-column">Colonne à filtrer</label><select id="filter-column" name="filter_column"><option value="">Aucun filtre par colonne</option>{% for column in columns %}<option value="{{ column }}" {% if filter_column == column %}selected{% endif %}>{{ column }}</option>{% endfor %}</select></div>
+<div class="field"><label for="filter-operator">Condition</label><select name="filter_operator" id="filter-operator"><option value="contains" {% if filter_operator == 'contains' %}selected{% endif %}>Contient le texte</option><option value="equals" {% if filter_operator == 'equals' %}selected{% endif %}>Est égal à</option><option value="greater" {% if filter_operator == 'greater' %}selected{% endif %}>Supérieur à (nombres)</option><option value="less" {% if filter_operator == 'less' %}selected{% endif %}>Inférieur à (nombres)</option></select></div></div>
+<div class="grid"><div class="field"><label for="filter-value">Valeur du filtre</label><input id="filter-value" name="filter_value" value="{{ filter_value }}" placeholder="Ex. Casablanca ou 100"></div><div class="field"><label for="search-value">Rechercher dans toutes les colonnes</label><input id="search-value" name="search_value" value="{{ search_value }}" placeholder="Saisissez une valeur à rechercher"></div></div>
+<div class="field"><span class="label">Colonnes à conserver</span><input type="hidden" name="columns" value=""><div class="checks">{% for column in columns %}<label><input type="checkbox" name="columns" value="{{ column }}" {% if column in selected_columns or not has_submitted %}checked{% endif %}>{{ column }}</label>{% endfor %}</div></div>
+<div class="field"><label><input type="checkbox" name="drop_duplicates" {% if drop_duplicates %}checked{% endif %}> Supprimer les lignes en double</label></div>
+<div class="toolbar"><button class="btn" name="action" value="preview">Appliquer et afficher l’aperçu</button><div><button class="btn secondary" name="action" value="csv">Exporter en CSV</button> <button class="btn secondary" name="action" value="excel">Exporter en Excel</button></div></div>
+</section>
+<section class="panel"><h2>Aperçu des données <span class="hint">(50 premières lignes)</span></h2><div class="table-wrap"><table><thead><tr>{% for column in output_columns %}<th>{{ column }}</th>{% endfor %}</tr></thead><tbody>{% for row in preview %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% empty %}<tr><td>Aucune ligne ne correspond aux critères</td></tr>{% endfor %}</tbody></table></div></section>
+</form>
+{% endif %}
+{% endblock %}

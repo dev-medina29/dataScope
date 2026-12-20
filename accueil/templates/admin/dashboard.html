@@ -1,0 +1,32 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div id="content-main">
+    <div class="module">
+        <table>
+            <caption>Analyses par jour</caption>
+            <thead><tr><th>Date</th><th>Analyses statistiques</th></tr></thead>
+            <tbody>
+                {% for item in analyses_par_jour %}
+                    <tr><th>{{ item.day|date:"Y-m-d" }}</th><td>{{ item.total }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="2">Aucune activité enregistrée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="module">
+        <table>
+            <caption>Outils les plus utilisés</caption>
+            <thead><tr><th>Outil</th><th>Utilisations</th></tr></thead>
+            <tbody>
+                {% for item in outils_populaires %}
+                    <tr><th>{{ item.label }}</th><td>{{ item.total }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="2">Aucune activité enregistrée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ block.super }}
+</div>
+{% endblock %}

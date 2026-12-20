@@ -1,0 +1,7 @@
+{% extends "registration/form.html" %}
+{% block title %}Connexion | DataScope{% endblock %}
+{% block extra_links %}
+<p><a class="btn secondary" href="{% url 'auth:password_reset' %}">Réinitialiser mon mot de passe</a></p>
+<p class="hint">Pas encore de compte ? <a href="{% url 'auth:signup' %}">Créer un compte</a>.</p>
+{% endblock %}
+{% block content %}{% with page_title="Connexion" submit_label="Se connecter" %}{{ block.super }}{% endwith %}{% endblock %}

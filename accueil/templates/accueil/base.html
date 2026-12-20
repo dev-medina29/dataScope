@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}DataScope{% endblock %}</title>
+    <style>
+        :root{--navy:#101a38;--ink:#1f2943;--muted:#6f7890;--violet:#5934a8;--violet2:#7957c9;--paper:#eee8f7;--line:#ddd4eb;--white:#fff}
+        *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+        header{height:70px;background:#f8f5fc;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,6vw,88px)}
+        .brand{display:flex;gap:10px;align-items:center;color:var(--navy);text-decoration:none;font-weight:750;font-size:1.13rem}.logo{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#1a2a54,#7046bf);font-size:1.1rem}
+        header nav{display:flex;align-items:center;gap:20px}header nav a,header nav span{color:var(--muted);text-decoration:none;font-size:.9rem}header nav a:hover{color:var(--violet)}.profile-menu{position:relative}.profile-menu summary{width:38px;height:38px;display:grid;place-items:center;list-style:none;border:1px solid var(--line);border-radius:50%;background:#eee9f9;color:var(--violet);cursor:pointer}.profile-menu summary::-webkit-details-marker{display:none}.profile-menu summary svg{width:20px;height:20px}.profile-dropdown{position:absolute;z-index:5;right:0;top:46px;min-width:190px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #1b26431f}.profile-dropdown strong{display:block;padding:7px 9px 10px;color:var(--navy);border-bottom:1px solid var(--line)}.profile-dropdown a,.profile-dropdown button{display:block;width:100%;margin:0;padding:9px;text-align:left;color:var(--ink);text-decoration:none;font:inherit;border:0;background:none;cursor:pointer}.profile-dropdown a:hover,.profile-dropdown button:hover{background:#f4effb;color:var(--violet)}.profile-dropdown form{margin:0}
+        main{max-width:1160px;margin:auto;padding:42px 22px 70px}.page-head{margin-bottom:25px}.eyebrow{color:var(--violet);font-size:.76rem;font-weight:750;letter-spacing:.1em;text-transform:uppercase}.page-head h1{color:var(--navy);font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.045em;margin:8px 0}.page-head p{color:var(--muted);margin:0;line-height:1.6}
+        .panel{background:#faf7ff;border:1px solid var(--line);border-radius:18px;padding:23px;margin:18px 0;box-shadow:0 8px 26px #1b264308}.panel h2{margin:0 0 14px;color:var(--navy);font-size:1.13rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.field{margin:14px 0}.field label,.label{display:block;font-size:.9rem;font-weight:650;margin-bottom:7px}.field input:not([type=checkbox]),.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid #d9dce7;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}.password-control{position:relative}.password-control input{padding-right:88px!important}.password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#eee9f9;color:var(--violet);padding:6px 9px;border-radius:7px;font:inherit;font-size:.82rem;cursor:pointer}.password-requirements{font-size:.7rem;line-height:1.35}.password-requirements ul{margin:4px 0 0;padding-left:18px}.password-requirements li{margin:2px 0}input[type=file]{max-width:100%}.checks{display:flex;flex-wrap:wrap;gap:9px 17px}.checks label{font-size:.9rem;display:flex;align-items:center;gap:7px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border:0;border-radius:9px;background:var(--violet);color:#fff;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}.btn:hover{background:#462785}.btn.secondary{background:#eee9f9;color:var(--violet)}.hint{font-size:.82rem;color:var(--muted);line-height:1.55}.alert{background:#fff0f0;color:#8a1c1c;border:1px solid #ffd7d7;border-radius:10px;padding:12px 14px;margin:14px 0}.success{background:#edf8f0;color:#24613a;border-radius:10px;padding:11px 14px;margin:12px 0}
+        .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:.88rem;white-space:nowrap}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}th{background:#f7f6fb;color:var(--navy);font-weight:700}tr:last-child td{border-bottom:0}.chart{width:100%;max-width:900px;height:auto;display:block;margin:12px auto;border:1px solid var(--line);border-radius:12px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        @media(max-width:680px){header{padding:0 16px}header nav{gap:12px}header nav a{font-size:.82rem}main{padding:30px 15px 50px}.grid{grid-template-columns:1fr}.panel{padding:17px}}
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header>
+        <a class="brand" href="{% url 'accueil:index' %}"><span class="logo">◈</span>DataScope</a>
+        <nav>
+            {% if user.is_authenticated %}
+                <a href="{% url 'analyse:index' %}">Analyse statistique</a><a href="{% url 'visualisation' %}">Visualisation</a><a href="{% url 'extraction:index' %}">Extraction de données</a>
+                <details class="profile-menu">
+                    <summary title="Profil de {{ user.username }}" aria-label="Ouvrir le menu du compte"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c.7-3.4 3.1-5.2 7-5.2s6.3 1.8 7 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary>
+                    <div class="profile-dropdown"><strong>{{ user.username }}</strong><a href="{% url 'auth:profile' %}">Mon compte</a><a href="{% url 'accueil:history' %}">Mon historique</a><form method="post" action="{% url 'auth:logout' %}">{% csrf_token %}<button type="submit">Déconnexion</button></form></div>
+                </details>
+            {% else %}
+                <a href="{% url 'auth:login' %}">Connexion</a><a href="{% url 'auth:signup' %}">Inscription</a>
+            {% endif %}
+        </nav>
+    </header>
+    {% if messages %}<div style="max-width:1160px;margin:18px auto 0;padding:0 22px">{% for message in messages %}<p class="success">{{ message }}</p>{% endfor %}</div>{% endif %}
+    <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

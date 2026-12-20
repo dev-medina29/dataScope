@@ -1,0 +1,4 @@
+{% extends "registration/form.html" %}
+{% block title %}Inscription | DataScope{% endblock %}
+{% block extra_links %}<p class="hint">Déjà inscrit ? <a href="{% url 'auth:login' %}">Connectez-vous</a>.</p>{% endblock %}
+{% block content %}{% with page_title="Créer un compte" submit_label="Créer mon compte" %}{{ block.super }}{% endwith %}{% endblock %}

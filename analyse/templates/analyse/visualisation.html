@@ -1,0 +1,108 @@
+{% extends "accueil/base.html" %}
+{% block title %}Visualisation des données | DataScope{% endblock %}
+{% block content %}
+<section class="page-head">
+    <span class="eyebrow">Espace de visualisation</span>
+    <h1>Visualisation des données</h1>
+    <p>Créez un graphique à partir de valeurs saisies ou d’un jeu de données importé.</p>
+</section>
+
+{% if erreur %}<div class="alert" role="alert">{{ erreur }}</div>{% endif %}
+
+<section class="panel">
+    <form method="post">
+        {% csrf_token %}
+        <div class="grid">
+            {% if datasets %}
+            <div class="field">
+                <label for="dataset-id">Jeu de données enregistré</label>
+                <select id="dataset-id" name="dataset_id">
+                    {% for saved_dataset in datasets %}
+                        <option value="{{ saved_dataset.pk }}" {% if dataset_id == saved_dataset.pk|stringformat:"s" %}selected{% endif %}>{{ saved_dataset.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="field">
+                <label for="source">Source des données</label>
+                <select id="source" name="source">
+                    <option value="manual" {% if source == "manual" %}selected{% endif %}>Saisie manuelle</option>
+                    <option value="imported" {% if source == "imported" %}selected{% endif %} {% if not columns %}disabled{% endif %}>Fichier importé</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="graph-type">Type de graphique</label>
+                <select id="graph-type" name="graph_type">
+                    {% for key, name in types_graphiques.items %}
+                        <option value="{{ key }}" {% if graph_type == key %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div id="manual-fields">
+            <div class="field">
+                <label for="values">Valeurs numériques</label>
+                <textarea id="values" name="values" rows="7" placeholder="12,5&#10;8&#10;15,2">{{ values }}</textarea>
+                <p class="hint">Saisissez un nombre par ligne. La virgule ou le point convient pour les décimales. Maximum : 10 000 valeurs.</p>
+            </div>
+            <div class="field">
+                <label for="labels">Étiquettes (facultatif)</label>
+                <textarea id="labels" name="labels" rows="4" placeholder="Janvier&#10;Février&#10;Mars">{{ labels }}</textarea>
+                <p class="hint">Pour un graphique autre qu’un histogramme, saisissez une étiquette par valeur ou laissez ce champ vide.</p>
+            </div>
+        </div>
+
+        <div id="imported-fields">
+            {% if columns %}
+                <p class="hint">Jeu importé : <strong>{{ filename }}</strong>. Les lignes sans valeur numérique seront ignorées.</p>
+                <div class="grid">
+                    <div class="field">
+                        <label for="y-column">Colonne des valeurs</label>
+                        <select id="y-column" name="y_column">
+                            {% for column in columns %}
+                                <option value="{{ column.index }}" {% if y_column == column.index|stringformat:"s" %}selected{% endif %}>{{ column.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="x-column">Colonne des étiquettes (facultatif)</label>
+                        <select id="x-column" name="x_column">
+                            <option value="">Index des lignes</option>
+                            {% for column in columns %}
+                                <option value="{{ column.index }}" {% if x_column == column.index|stringformat:"s" %}selected{% endif %}>{{ column.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            {% else %}
+                <p class="hint">Aucun fichier n’est disponible. <a href="{% url 'extraction:index' %}">Importez d’abord un fichier Excel ou CSV</a> dans Extraction de données.</p>
+            {% endif %}
+        </div>
+
+        <button class="btn" type="submit">Générer le graphique</button>
+    </form>
+</section>
+
+{% if chart %}
+<section class="panel">
+    <h2>Résultat</h2>
+    <img class="chart" src="{{ chart }}" alt="Graphique généré à partir des données sélectionnées">
+</section>
+{% endif %}
+
+<script>
+    const sourceSelect = document.getElementById("source");
+    const manualFields = document.getElementById("manual-fields");
+    const importedFields = document.getElementById("imported-fields");
+
+    function updateDataSourceFields() {
+        const isManual = sourceSelect.value === "manual";
+        manualFields.hidden = !isManual;
+        importedFields.hidden = isManual;
+    }
+
+    sourceSelect.addEventListener("change", updateDataSourceFields);
+    updateDataSourceFields();
+</script>
+{% endblock %}

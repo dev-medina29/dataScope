@@ -1,0 +1,17 @@
+{% extends "accueil/base.html" %}
+{% block title %}Historique | DataScope{% endblock %}
+{% block content %}
+<section class="page-head"><span class="eyebrow">Votre activité</span><h1>Historique</h1><p>Vos analyses et opérations récentes.</p></section>
+<section class="panel">
+    <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Outil</th><th>Détails</th></tr></thead>
+        <tbody>
+            {% for entry in entries %}
+                <tr><td>{{ entry.created_at|date:"Y-m-d H:i" }}</td><td>{{ entry.get_tool_display }}</td><td>{{ entry.details }}</td></tr>
+            {% empty %}
+                <tr><td colspan="3">Aucune activité enregistrée pour le moment.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "accueil/base.html" %}
+{% block title %}Analyse statistique | DataScope{% endblock %}
+{% block content %}
+<section class="page-head"><span class="eyebrow">Espace d’analyse</span><h1>Analyse statistique</h1><p>Saisissez vos données, puis choisissez les indicateurs à calculer.</p></section>
+{% if erreur %}<div class="alert" role="alert">{{ erreur }}</div>{% endif %}
+{% if datasets %}
+<section class="panel">
+    <h2>Choisir un jeu de données enregistré</h2>
+    <form method="get">
+        <div class="field">
+            <label for="dataset-select">Jeu de données</label>
+            <select id="dataset-select" name="dataset_id">
+                {% for saved_dataset in datasets %}
+                    <option value="{{ saved_dataset.pk }}" {% if dataset_id == saved_dataset.pk|stringformat:"s" %}selected{% endif %}>{{ saved_dataset.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn secondary" type="submit">Ouvrir ce jeu de données</button>
+    </form>
+</section>
+{% endif %}
+<section class="panel">
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+        <div class="field">
+            <label for="source">Source des données</label>
+            <select id="source" name="source">
+                <option value="manual" {% if source == "manual" %}selected{% endif %}>Saisie manuelle</option>
+                <option value="imported" {% if source == "imported" %}selected{% endif %} {% if not datasets %}disabled{% endif %}>Jeu de données importé</option>
+            </select>
+        </div>
+        <div id="manual-fields" {% if source != "manual" %}hidden{% endif %}>
+        <div class="field">
+            <label for="donnees">Vos données numériques</label>
+            <textarea id="donnees" name="donnees" rows="8" placeholder="12,5&#10;8&#10;15,2">{{ donnees }}</textarea>
+            <p class="hint">Saisissez un nombre par ligne. La virgule ou le point convient pour les décimales.</p>
+        </div>
+        </div>
+        <div id="imported-fields" {% if source != "imported" %}hidden{% endif %}>
+            {% if datasets %}
+                {% if numeric_columns %}
+                    <div class="field">
+                        <label for="column">Colonne numérique à analyser</label>
+                        <select id="column" name="column">
+                            {% for column in numeric_columns %}
+                                <option value="{{ column.index }}" {% if selected_column == column.index|stringformat:"s" %}selected{% endif %}>{{ column.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% else %}
+                    <p class="hint">Ce jeu ne contient aucune colonne numérique exploitable.</p>
+                {% endif %}
+            {% else %}
+                <p class="hint">Importez d’abord un fichier CSV ou Excel dans <a href="{% url 'extraction:index' %}">Extraction de données</a>.</p>
+            {% endif %}
+        </div>
+        <fieldset class="field" style="border:0;padding:0;margin:22px 0">
+            <legend class="label">Choisissez les calculs souhaités</legend>
+            <div class="checks">
+                {% for cle, nom in options_statistiques.items %}
+                    <label><input type="checkbox" name="statistiques" value="{{ cle }}" {% if cle in options_choisies %}checked{% endif %}>{{ nom }}</label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        <button class="btn" type="submit">Calculer</button>
+    </form>
+</section>
+{% if resultats %}
+<section class="panel">
+    <h2>Résultats</h2>
+    <dl>
+        {% for resultat in resultats %}
+            <dt style="font-weight:700;margin-top:12px">{{ resultat.nom }}</dt>
+            {% if resultat.message %}
+                <dd class="hint" style="margin:4px 0 0">{{ resultat.message }}</dd>
+            {% elif resultat.is_mode %}
+                <dd style="margin:4px 0 0">{% for valeur in resultat.valeur %}{{ valeur|floatformat:2 }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+            {% else %}
+                <dd style="margin:4px 0 0">{{ resultat.valeur|floatformat:2 }}</dd>
+            {% endif %}
+        {% endfor %}
+    </dl>
+</section>
+{% endif %}
+<script>
+    const sourceSelect = document.getElementById("source");
+    const manualFields = document.getElementById("manual-fields");
+    const importedFields = document.getElementById("imported-fields");
+
+    function updateDataSourceFields() {
+        const isManual = sourceSelect.value === "manual";
+        manualFields.hidden = !isManual;
+        importedFields.hidden = isManual;
+    }
+
+    sourceSelect.addEventListener("change", updateDataSourceFields);
+    updateDataSourceFields();
+</script>
+{% endblock %}
